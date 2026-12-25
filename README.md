@@ -74,6 +74,26 @@ npm run lint
 
 Le backend n'a pas encore de commande de démarrage : son serveur Express reste à créer.
 
+## Développement avec Docker
+
+Alternative à l'installation locale de Node.js : seul Docker Desktop (ou Docker Engine avec Compose) est nécessaire. Les commandes se lancent à la racine du dépôt.
+
+Démarrer le frontend sur http://localhost:5173 :
+
+```bash
+docker compose up --build -V
+```
+
+L'option `-V` réinstalle `node_modules` à partir de la nouvelle image, à utiliser après un changement de dépendances.
+
+Le backend n'a pas encore de serveur. Son conteneur sert à exécuter des commandes, par exemple :
+
+```bash
+docker compose run --rm --build backend npx prisma validate
+```
+
+Pour les commandes qui se connectent à la base, créer d'abord `backend/.env` à partir de `backend/.env.example`. La base reste sur Supabase.
+
 ## Vérifications Prisma
 
 Depuis `backend/`, après avoir configuré les URL locales :

@@ -1,0 +1,24 @@
+# Environnement de développement. La base PostgreSQL reste hébergée sur Supabase.
+services:
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    ports:
+      - "127.0.0.1:5173:5173"
+    environment:
+      # Nécessaire pour le rechargement à chaud avec des fichiers Windows/macOS.
+      CHOKIDAR_USEPOLLING: "true"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+
+  # Pas encore de serveur Express : ce service sert aux commandes npm et Prisma.
+  backend:
+    profiles: [tools]
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.dev
+    volumes:
+      - ./backend:/app
+      - /app/node_modules

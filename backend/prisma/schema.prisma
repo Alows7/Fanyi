@@ -9,5 +9,119 @@ generator client {
 }
 
 datasource db {
-  provider  = "postgresql"
+  provider = "postgresql"
+}
+
+model User {
+  id               String        @id @default(uuid()) @db.Uuid
+  firstname        String        @db.VarChar(100)
+  lastname         String        @db.VarChar(100)
+  languageId       String?       @db.Uuid
+  language         Language?     @relation(fields: [languageId], references: [id])
+  email            String        @unique
+  password         String
+  role             Role          @default(REQUESTER)
+  wechatId         String?       @unique
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  ads              Ad[]
+  applications     Application[]
+  messagesSent     Message[]     @relation("Sender")
+  messagesReceived Message[]     @relation("Receiver")
+  reviewsGiven     Review[]      @relation("Reviewer")
+  reviewsReceived  Review[]      @relation("Reviewee")
+  reportsMade      Report[]      @relation("Reporter")
+  reportsReceived  Report[]      @relation("Reported")
+}
+
+model Language {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String   @unique
+  code      String   @unique
+  flag      String   @db.VarChar(100)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  users     User[]
+  ads       Ad[]
+}
+
+model Ad {
+  id           String        @id @default(uuid()) @db.Uuid
+  title        String        @db.VarChar(100)
+  description  String        @db.VarChar(500)
+  language     Language      @relation(fields: [languageId], references: [id])
+  languageId   String        @db.Uuid
+  requester    User          @relation(fields: [requesterId], references: [id])
+  requesterId  String        @db.Uuid
+  status       AdStatus      @default(OPEN)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  applications Application[]
+}
+
+model Application {
+  id            String            @id @default(uuid()) @db.Uuid
+  ad            Ad                @relation(fields: [adId], references: [id])
+  adId          String            @db.Uuid
+  interpreter   User              @relation(fields: [interpreterId], references: [id])
+  interpreterId String            @db.Uuid
+  status        ApplicationStatus @default(PENDING)
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+  reviews       Review[]
+
+  @@unique([adId, interpreterId])
+}
+
+model Message {
+  id         String   @id @default(uuid()) @db.Uuid
+  sender     User     @relation("Sender", fields: [senderId], references: [id])
+  senderId   String   @db.Uuid
+  receiver   User     @relation("Receiver", fields: [receiverId], references: [id])
+  receiverId String   @db.Uuid
+  content    String   @db.VarChar(500)
+  createdAt  DateTime @default(now())
+}
+
+model Review {
+  id            String      @id @default(uuid()) @db.Uuid
+  reviewer      User        @relation("Reviewer", fields: [reviewerId], references: [id])
+  reviewerId    String      @db.Uuid
+  reviewee      User        @relation("Reviewee", fields: [revieweeId], references: [id])
+  revieweeId    String      @db.Uuid
+  rating        Int
+  comment       String      @db.VarChar(500)
+  createdAt     DateTime    @default(now())
+  applicationId String      @db.Uuid
+  application   Application @relation(fields: [applicationId], references: [id])
+
+  @@unique([applicationId, reviewerId])
+}
+
+model Report {
+  id         String   @id @default(uuid()) @db.Uuid
+  reporter   User     @relation("Reporter", fields: [reporterId], references: [id])
+  reporterId String   @db.Uuid
+  reported   User     @relation("Reported", fields: [reportedId], references: [id])
+  reportedId String   @db.Uuid
+  reason     String   @db.VarChar(500)
+  createdAt  DateTime @default(now())
+}
+
+enum Role {
+  REQUESTER
+  INTERPRETER
+  ADMIN
+}
+
+enum AdStatus {
+  OPEN // ouverte aux candidatures
+  ASSIGNED // un interprète a été choisi
+  CLOSED // terminée ou annulée
+}
+
+enum ApplicationStatus {
+  PENDING // en attente
+  ACCEPTED
+  REJECTED
 }
