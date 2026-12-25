@@ -32,6 +32,8 @@ model User {
   reviewsReceived  Review[]      @relation("Reviewee")
   reportsMade      Report[]      @relation("Reporter")
   reportsReceived  Report[]      @relation("Reported")
+
+  @@index([languageId])
 }
 
 model Language {
@@ -57,6 +59,9 @@ model Ad {
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
   applications Application[]
+
+  @@index([languageId, status])
+  @@index([requesterId])
 }
 
 model Application {
@@ -71,6 +76,7 @@ model Application {
   reviews       Review[]
 
   @@unique([adId, interpreterId])
+  @@index([interpreterId])
 }
 
 model Message {
@@ -81,6 +87,9 @@ model Message {
   receiverId String   @db.Uuid
   content    String   @db.VarChar(500)
   createdAt  DateTime @default(now())
+
+  @@index([senderId])
+  @@index([receiverId])
 }
 
 model Review {
@@ -96,6 +105,8 @@ model Review {
   application   Application @relation(fields: [applicationId], references: [id])
 
   @@unique([applicationId, reviewerId])
+  @@index([reviewerId])
+  @@index([revieweeId])
 }
 
 model Report {
@@ -106,6 +117,9 @@ model Report {
   reportedId String   @db.Uuid
   reason     String   @db.VarChar(500)
   createdAt  DateTime @default(now())
+
+  @@index([reporterId])
+  @@index([reportedId])
 }
 
 enum Role {
