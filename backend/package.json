@@ -3,7 +3,10 @@
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
+  "type": "module",
   "scripts": {
+    "dev": "tsx watch server.js",
+    "start": "tsx server.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
@@ -20,7 +23,9 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "prisma": "7.10.1"
+    "nodemon": "^3.1.15",
+    "prisma": "7.10.1",
+    "tsx": "^4.23.18"
   },
   "overrides": {
     "@prisma/config": {
